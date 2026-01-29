@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Reports</h2>
+  <form class="d-flex" method="get" action="{{ url_for('admin_reports') }}">
+    <input type="date" name="start_date" class="form-control me-2" value="{{ start_date }}">
+    <input type="date" name="end_date" class="form-control me-2" value="{{ end_date }}">
+    <button class="btn btn-primary"><i class="bi bi-funnel"></i> Apply</button>
+    <a class="btn btn-outline-secondary ms-2" href="{{ url_for('export_reports', start_date=start_date, end_date=end_date) }}">
+      <i class="bi bi-download"></i> Export CSV
+    </a>
+  </form>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Revenue by Day</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Date</th><th>Revenue (GHS)</th><th>Sales</th></tr></thead>
+            <tbody>
+              {% for row in daily_revenue %}
+              <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ '%.2f'|format(row[1] or 0) }}</td>
+                <td>{{ row[2] }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center text-muted">No data</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Revenue by Package</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Package</th><th>Revenue (GHS)</th><th>Sales</th></tr></thead>
+            <tbody>
+              {% for row in package_revenue %}
+              <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ '%.2f'|format(row[1] or 0) }}</td>
+                <td>{{ row[2] }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center text-muted">No data</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light fw-bold">Payment Methods</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Method</th><th>Count</th><th>Revenue (GHS)</th></tr></thead>
+            <tbody>
+              {% for row in payment_methods %}
+              <tr>
+                <td>{{ row[0] or '-' }}</td>
+                <td>{{ row[1] }}</td>
+                <td>{{ '%.2f'|format(row[2] or 0) }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center text-muted">No data</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

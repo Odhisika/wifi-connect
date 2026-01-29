@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WiFi Hotspot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h1 class="display-4 text-primary">ConnectWiFi</h1>
+                        <p class="lead">Get Connected Instantly</p>
+                        
+                        <div class="row g-4 my-4">
+                            {% for package in packages %}
+                            <div class="col-md-4">
+                                <div class="card h-100" onclick="selectPackage({{ package.id }}, {{ package.price }}, '{{ package.name }}')" style="cursor: pointer;">
+                                    <div class="card-body text-center">
+                                        <h3>{{ package.name }}</h3>
+                                        <div class="display-6 text-primary">GH₵{{ package.price }}</div>
+                                        <p class="text-muted">
+                                            {% if package.duration_hours < 24 %}
+                                                {{ package.duration_hours }} hour{{ 's' if package.duration_hours > 1 else '' }}
+                                            {% elif package.duration_hours == 24 %}
+                                                1 day
+                                            {% else %}
+                                                {{ (package.duration_hours / 24)|int }} days
+                                            {% endif %}
+                                        </p>
+                                        <p class="text-muted">{{ package.speed_limit }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <form id="paymentForm" class="mt-4">
+                            <div class="mb-3">
+                                <input type="email" class="form-control" id="email" placeholder="Email Address" required>
+                            </div>
+                            <div class="mb-3">
+                                <input type="tel" class="form-control" id="phone" placeholder="Phone (optional)">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100" id="payBtn" disabled>
+                                Select a package to continue
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script>
+        let selectedPackage = null;
+        let selectedAmount = 0;
+        let selectedName = '';
+        const macAddress = '{{ mac }}';
+        const paystackKey = '{{ paystack_key }}';
+        
+        function selectPackage(packageId, amount, name) {
+            selectedPackage = packageId;
+            selectedAmount = amount;
+            selectedName = name;
+            
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.borderColor = '';
+            });
+            
+            event.currentTarget.style.borderColor = '#0d6efd';
+            event.currentTarget.style.borderWidth = '3px';
+            
+            const btn = document.getElementById('payBtn');
+            btn.disabled = false;
+            btn.innerHTML = `Pay GH₵${amount} - ${name}`;
+        }
+        
+        document.getElementById('paymentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (!email || !selectedPackage) return;
+            
+            const btn = document.getElementById('payBtn');
+            btn.disabled = true;
+            btn.innerHTML = 'Processing...';
+            
+            try {
+                const response = await fetch('/initiate-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: email,
+                        phone: phone,
+                        package_id: selectedPackage,
+                        mac_address: macAddress
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status) {
+                    // Open Paystack payment popup
+                    const handler = PaystackPop.setup({
+                        key: paystackKey,
+                        email: email,
+                        amount: selectedAmount * 100, // Convert to pesewas
+                        currency: 'GHS',
+                        ref: data.data.reference,
+                        callback: function(response) {
+                            window.location = '/verify-payment?reference=' + response.reference;
+                        },
+                        onClose: function() {
+                            btn.disabled = false;
+                            btn.innerHTML = `Pay GH₵${selectedAmount} - ${selectedName}`;
+                        }
+                    });
+                    handler.openIframe();
+                } else {
+                    alert('Payment initialization failed: ' + (data.message || 'Unknown error'));
+                    btn.disabled = false;
+                    btn.innerHTML = `Pay GH₵${selectedAmount} - ${selectedName}`;
+                }
+            } catch (error) {
+                alert('Payment failed: ' + error.message);
+                btn.disabled = false;
+                btn.innerHTML = `Pay GH₵${selectedAmount} - ${selectedName}`;
+            }
+        });
+    </script>
+</body>
+</html>

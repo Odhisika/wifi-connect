@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Test</title>
+</head>
+<body>
+    <h1>Hello World!</h1>
+    <p>If you can see this, Flask is working!</p>
+    <p>Packages: {{ packages|length if packages else 'No packages' }}</p>
+    <p>MAC: {{ mac if mac else 'No MAC' }}</p>
+    <p>Paystack Key: {{ paystack_key[:10] if paystack_key else 'No key' }}...</p>
+</body>
+</html>

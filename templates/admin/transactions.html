@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Transactions</h2>
+  <form class="d-flex" method="get" action="{{ url_for('admin_transactions') }}">
+    <select name="status" class="form-select me-2" onchange="this.form.submit()">
+      <option value="all" {{ 'selected' if current_status == 'all' else '' }}>All</option>
+      <option value="pending" {{ 'selected' if current_status == 'pending' else '' }}>Pending</option>
+      <option value="completed" {{ 'selected' if current_status == 'completed' else '' }}>Completed</option>
+      <option value="failed" {{ 'selected' if current_status == 'failed' else '' }}>Failed</option>
+    </select>
+    <noscript><button class="btn btn-primary">Filter</button></noscript>
+  </form>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Reference</th>
+            <th>Email</th>
+            <th>Package</th>
+            <th>Amount</th>
+            <th>Method</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transactions.items %}
+          <tr>
+            <td>{{ (t.completed_at or t.created_at).strftime('%Y-%m-%d %H:%M') }}</td>
+            <td><code>{{ t.reference }}</code></td>
+            <td>{{ t.email or '-' }}</td>
+            <td>{{ t.package.name if t.package else '-' }}</td>
+            <td>GHS {{ '%.2f'|format(t.amount or 0) }}</td>
+            <td>{{ t.payment_method or '-' }}</td>
+            <td>
+              <span class="badge {% if t.status == 'completed' %}bg-success{% elif t.status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ t.status }}
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted">No transactions</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <nav aria-label="Transactions pagination">
+      <ul class="pagination justify-content-end mb-0">
+        {% if transactions.has_prev %}
+        <li class="page-item">
+          <a class="page-link" href="{{ url_for('admin_transactions', page=transactions.prev_num, status=current_status) }}">Previous</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+
+        <li class="page-item disabled"><span class="page-link">Page {{ transactions.page }} of {{ transactions.pages }}</span></li>
+
+        {% if transactions.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="{{ url_for('admin_transactions', page=transactions.next_num, status=current_status) }}">Next</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</div>
+{% endblock %}

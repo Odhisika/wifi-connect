@@ -1,0 +1,90 @@
+
+<!-- ================================================================ -->
+<!-- templates/success.html - Payment success page -->
+<!-- ================================================================ -->
+{% extends "base.html" %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block body %}
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-wifi me-2"></i>ConnectWiFi
+        </a>
+    </div>
+</nav>
+
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-4" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-lg border-0 rounded-4 text-center">
+                    <div class="card-body p-5">
+                        <div class="mb-4">
+                            <div class="rounded-circle bg-success d-inline-flex align-items-center justify-content-center" 
+                                 style="width: 100px; height: 100px;">
+                                <i class="bi bi-check-lg text-white" style="font-size: 3rem;"></i>
+                            </div>
+                        </div>
+                        <h1 class="display-5 fw-bold mb-3" style="color: var(--text-dark);">Payment Successful!</h1>
+                        <p class="lead text-muted mb-4">Your internet access has been activated</p>
+                        
+                        <div class="card bg-light border-0 mb-4">
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-6 text-start fw-bold">Username:</div>
+                                    <div class="col-6 text-end">
+                                        <code class="text-primary">{{ user.username }}</code>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-6 text-start fw-bold">Password:</div>
+                                    <div class="col-6 text-end">
+                                        <code class="text-primary">{{ user.password }}</code>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-6 text-start fw-bold">Package:</div>
+                                    <div class="col-6 text-end">{{ user.package.name }}</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 text-start fw-bold">Valid Until:</div>
+                                    <div class="col-6 text-end">
+                                        {{ user.expires_at.strftime('%b %d, %Y %I:%M %p') }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            You will be automatically connected in <span id="countdown">5</span> seconds...
+                        </div>
+                        
+                        <p class="text-muted small">
+                            Save these credentials for future reference. You can also access them by reconnecting to the WiFi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let countdown = 5;
+    const countdownEl = document.getElementById('countdown');
+    
+    const timer = setInterval(() => {
+        countdown--;
+        countdownEl.textContent = countdown;
+        
+        if (countdown <= 0) {
+            clearInterval(timer);
+            window.location.href = 'http://google.com';
+        }
+    }, 1000);
+</script>
+{% endblock %}

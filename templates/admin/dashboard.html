@@ -1,0 +1,221 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-6 fw-bold">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </h1>
+        <p class="text-muted">Overview of your WiFi hotspot system</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Total Revenue</p>
+                        <h3 class="fw-bold mb-0">GH₵{{ "%.2f"|format(stats.total_revenue) }}</h3>
+                    </div>
+                    <div class="text-success">
+                        <i class="bi bi-currency-dollar" style="font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Today's Revenue</p>
+                        <h3 class="fw-bold mb-0">GH₵{{ "%.2f"|format(stats.today_revenue) }}</h3>
+                        <small class="text-muted">{{ stats.today_sales }} sales</small>
+                    </div>
+                    <div class="text-primary">
+                        <i class="bi bi-graph-up" style="font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Active Users</p>
+                        <h3 class="fw-bold mb-0">{{ stats.active_users }}</h3>
+                        <small class="text-muted">of {{ stats.total_users }} total</small>
+                    </div>
+                    <div class="text-info">
+                        <i class="bi bi-people-fill" style="font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">This Month</p>
+                        <h3 class="fw-bold mb-0">GH₵{{ "%.2f"|format(stats.month_revenue) }}</h3>
+                    </div>
+                    <div class="text-warning">
+                        <i class="bi bi-calendar-month" style="font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart-line"></i> Package Performance</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="packageChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Revenue Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    {% for stat in package_stats %}
+                    <tr>
+                        <td>{{ stat.name }}</td>
+                        <td class="text-end">
+                            <span class="badge bg-primary">{{ stat.sales }} sales</span>
+                        </td>
+                        <td class="text-end fw-bold">GH₵{{ "%.2f"|format(stat.revenue or 0) }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Transactions</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Package</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for txn in recent_transactions %}
+                            <tr>
+                                <td><small>{{ txn.email }}</small></td>
+                                <td>{{ txn.package.name if txn.package else 'N/A' }}</td>
+                                <td>GH₵{{ "%.2f"|format(txn.amount) }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if txn.status == 'completed' else 'warning' }}">
+                                        {{ txn.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person-check"></i> Active Users</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Package</th>
+                                <th>Expires</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in active_users %}
+                            <tr>
+                                <td><small>{{ user.email }}</small></td>
+                                <td>{{ user.package.name if user.package else 'N/A' }}</td>
+                                <td><small>{{ user.expires_at.strftime('%b %d, %I:%M %p') }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('packageChart');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: [{% for stat in package_stats %}'{{ stat.name }}',{% endfor %}],
+            datasets: [{
+                label: 'Revenue (GHS)',
+                data: [{% for stat in package_stats %}{{ stat.revenue or 0 }},{% endfor %}],
+                backgroundColor: 'rgba(102, 126, 234, 0.5)',
+                borderColor: 'rgba(102, 126, 234, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+<!-- ================================================================ -->
+<!-- templates/admin/package_form.html - Create/Edit package -->
+<!-- ================================================================ -->
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Edit' if package else 'Create' }} Package{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm border-0">
+            <div class="card-header gradient-bg text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-box-seam"></i> 
+                    {{ 'Edit Package' if package else 'Create New Package' }}
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Package Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{{ package.name if package else '' }}" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="slug" class="form-label">Slug (URL-friendly) *</label>
+                            <input type="text" class="form-control" id="slug" name="slug" 
+                                   value="{{ package.slug if package else '' }}" required
+                                   pattern="[a-z0-9-]+" title="Lowercase letters, numbers, and hyphens only">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="price" class="form-label">Price (GHS) *</label>
+                            <input type="number" class="form-control" id="price" name="price" 
+                                   value="{{ package.price if package else '' }}" 
+                                   step="0.01" min="0" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="duration_hours" class="form-label">Duration (Hours) *</label>
+                            <input type="number" class="form-control" id="duration_hours" name="duration_hours" 
+                                   value="{{ package.duration_hours if package else '' }}" 
+                                   min="1" required>
+                            <small class="text-muted">1 hour = 1, 1 day = 24, 1 week = 168</small>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="speed_limit" class="form-label">Speed Limit</label>
+                            <input type="text" class="form-control" id="speed_limit" name="speed_limit" 
+                                   value="{{ package.speed_limit if package else '10M/10M' }}"
+                                   placeholder="10M/10M">
+                            <small class="text-muted">Format: Download/Upload (e.g., 10M/10M)</small>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="data_limit_mb" class="form-label">Data Limit (MB)</label>
+                            <input type="number" class="form-control" id="data_limit_mb" name="data_limit_mb" 
+                                   value="{{ package.data_limit_mb if package else '' }}"
+                                   placeholder="Optional">
+                            <small class="text-muted">Leave empty for unlimited</small>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="sort_order" class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" id="sort_order" name="sort_order" 
+                                   value="{{ package.sort_order if package else 0 }}" min="0">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label d-block">Status</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
+                                       {{ 'checked' if not package or package.is_active else '' }}>
+                                <label class="form-check-label" for="is_active">
+                                    Active Package
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" 
+                                      placeholder="Optional description for this package">{{ package.description if package else '' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> 
+                                    {{ 'Update Package' if package else 'Create Package' }}
+                                </button>
+                                <a href="{{ url_for('admin_packages') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
